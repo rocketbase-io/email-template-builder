@@ -14,10 +14,10 @@ jobs:
       - run: |
           echo "Release version ${{ github.event.inputs.releaseversion }}!"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Maven Central Repository
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: 11
           distribution: 'temurin'
