@@ -19,6 +19,7 @@ You can write your email content fluently and the template builder cares for the
   - templates may call: methods of io.rocketbase.* and pebble's helpers, common jdk types (String, Number, Collection, Map, Optional, java.time...) and toString/equals/hashCode. getClass() and everything on Class is rejected
   - your own classes are allowed as soon as they implement one of our interfaces (custom TableLine, TableCellLink...) - nothing to register. for other classes pass their packages: **new TemplateMethodAccessValidator("com.acme.mail")**
   - new **EmailTemplateBuilder.customizeEngine(...)**: a Consumer<PebbleEngine.Builder> that runs before the engine gets built, for example to set your own validator
+  - fixed **darkModeEnabled = false**: the html-tag still announced "light dark", so clients kept applying their dark defaults. a disabled dark-mode now declares "light only"
   - upgraded dependencies (commonmark 0.33.0, lombok 1.18.48, maven-compiler-plugin 3.16.0, central-publishing-maven-plugin 0.12.0, simple-java-mail 9.3.10 for tests). junit stays on 5.14.4 because junit 6 requires jdk 17
 
 - 2.8.x escaping + gallery fixes

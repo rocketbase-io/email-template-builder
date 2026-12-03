@@ -1,5 +1,5 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" style="color-scheme: light dark; supported-color-schemes: light dark;">
+<html xmlns="http://www.w3.org/1999/xhtml" style="{% if c.darkModeEnabled %}color-scheme: light dark; supported-color-schemes: light dark;{% else %}color-scheme: light only; supported-color-schemes: light only;{% endif %}">
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="x-apple-disable-message-reformatting">
@@ -7,6 +7,9 @@
     {% if c.darkModeEnabled %}
     <meta name="color-scheme" content="light dark">
     <meta name="supported-color-schemes" content="light dark">
+    {% else %}
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
     {% endif %}
     {% if header.text is not empty %}<title>{{- header.text | escape -}}</title>{% endif %}
     <style type="text/css" rel="stylesheet" media="all">

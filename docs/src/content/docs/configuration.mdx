@@ -90,6 +90,11 @@ config.setDarkModeEnabled(false); // opt out entirely
 .image("https://…/photo.jpg").srcDark("https://…/photo-dark.jpg").and()
 ```
 
+With dark mode switched off the email declares `color-scheme: light only`, drops the
+`prefers-color-scheme` styles and ignores the dark image variants. Clients that honour the
+declaration, such as Apple Mail, then show the light version to everybody. Gmail and Outlook.com
+recolor emails on their own and ignore it.
+
 ## Responsive behaviour
 
 The generated HTML collapses to full width below a 600px viewport — no extra configuration needed.
