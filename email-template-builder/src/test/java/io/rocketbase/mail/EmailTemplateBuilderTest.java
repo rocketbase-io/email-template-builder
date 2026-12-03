@@ -7,6 +7,7 @@ import io.rocketbase.mail.styling.ColorStyle;
 import io.rocketbase.mail.styling.ColorStyleSimple;
 import io.rocketbase.mail.styling.VerticalAlignment;
 import io.rocketbase.mail.table.*;
+import jakarta.mail.Message;
 import lombok.AccessLevel;
 import lombok.Getter;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import org.simplejavamail.api.email.Email;
 import org.simplejavamail.api.mailer.Mailer;
 import org.simplejavamail.email.EmailBuilder;
 import org.simplejavamail.mailer.MailerBuilder;
+import org.simplejavamail.recipient.RecipientBuilder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -41,7 +43,7 @@ public class EmailTemplateBuilderTest {
     protected void sentEmail(String subject, HtmlTextEmail content) {
         try {
             Email email = EmailBuilder.startingBlank()
-                    .to("melistik@icloud.com")
+                    .withRecipients(new RecipientBuilder().withAddress("melistik@icloud.com").withType(Message.RecipientType.TO).build())
                     .from("service@rocketbase.io")
                     .withSubject(subject)
                     .withHTMLText(content.getHtml())

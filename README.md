@@ -14,6 +14,13 @@ You can write your email content fluently and the template builder cares for the
 
 
 ### release notes
+- 2.9.x pebble 4.2
+  - upgraded to pebble 4.2.0. its new default only lets templates call an allowlist of jdk methods and blocks the getters of our own classes, so the engine now ships its own **TemplateMethodAccessValidator**. it implements just pebble's MethodAccessValidator interface and renders the same under pebble 4.1 and 4.2 - whichever version maven resolves in your project
+  - templates may call: methods of io.rocketbase.* and pebble's helpers, common jdk types (String, Number, Collection, Map, Optional, java.time...) and toString/equals/hashCode. getClass() and everything on Class is rejected
+  - your own classes are allowed as soon as they implement one of our interfaces (custom TableLine, TableCellLink...) - nothing to register. for other classes pass their packages: **new TemplateMethodAccessValidator("com.acme.mail")**
+  - new **EmailTemplateBuilder.customizeEngine(...)**: a Consumer<PebbleEngine.Builder> that runs before the engine gets built, for example to set your own validator
+  - upgraded dependencies (commonmark 0.33.0, lombok 1.18.48, maven-compiler-plugin 3.16.0, central-publishing-maven-plugin 0.12.0, simple-java-mail 9.3.10 for tests). junit stays on 5.14.4 because junit 6 requires jdk 17
+
 - 2.8.x escaping + gallery fixes
   - **security**: alt-attributes were rendered unescaped in ten places - an alt containing a quote could break out of the attribute and inject markup into the email. same fix applied to the copyright suffix
   - fixed galleries producing broken table markup: rows stayed unbalanced at 4, 6 and 7 photos, and an incomplete last row was padded with the wrong number of cells

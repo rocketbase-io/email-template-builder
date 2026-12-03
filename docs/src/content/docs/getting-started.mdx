@@ -97,7 +97,7 @@ print their rows separated by `|`.
 	<TabItem label="Simple Java Mail">
 		```java
 		Email mail = EmailBuilder.startingBlank()
-				.to(to)
+				.withRecipients(new RecipientBuilder().withAddress(to).withType(Message.RecipientType.TO).build())
 				.from(from)
 				.withSubject(subject)
 				.withHTMLText(email.getHtml())

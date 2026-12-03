@@ -20,14 +20,37 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 public final class EmailTemplateBuilder {
 
-    private static final PebbleEngine ENGINE = new PebbleEngine.Builder()
-            .strictVariables(false)
-            .autoEscaping(false)
-            .extension(new PebbleEmailExtension())
-            .build();
+    private static volatile PebbleEngine engine = createEngine(null);
+
+    /**
+     * hook to adjust the {@link PebbleEngine.Builder} before the engine that renders all emails gets built -
+     * for example to set an own {@link io.pebbletemplates.pebble.attributes.methodaccess.MethodAccessValidator}.<br>
+     * the customizer runs after our defaults, so it is able to override them. the {@link PebbleEmailExtension}
+     * is always registered; the layouts are loaded from the classpath, so keep a loader that is able to find them.<br>
+     * call it once during startup: it applies to all emails rendered afterwards.
+     *
+     * @param customizer null restores the default engine
+     */
+    public static synchronized void customizeEngine(Consumer<PebbleEngine.Builder> customizer) {
+        engine = createEngine(customizer);
+    }
+
+    private static PebbleEngine createEngine(Consumer<PebbleEngine.Builder> customizer) {
+        PebbleEngine.Builder builder = new PebbleEngine.Builder()
+                .strictVariables(false)
+                .autoEscaping(false)
+                .methodAccessValidator(new TemplateMethodAccessValidator());
+        if (customizer != null) {
+            customizer.accept(builder);
+        }
+        return builder
+                .extension(new PebbleEmailExtension())
+                .build();
+    }
 
     public static EmailTemplateConfigBuilder builder() {
         return new EmailTemplateConfigBuilder();
@@ -35,8 +58,9 @@ public final class EmailTemplateBuilder {
 
     @SneakyThrows
     static HtmlTextEmail build(TbConfiguration configuration, Header header, String preheader, List<TemplateLine> contentLines, List<TemplateLine> footerLines) throws PebbleException {
-        PebbleTemplate htmlTemplate = ENGINE.getTemplate("templates/email/layout.html");
-        PebbleTemplate textTemplate = ENGINE.getTemplate("templates/email/layout.txt");
+        PebbleEngine engine = EmailTemplateBuilder.engine;
+        PebbleTemplate htmlTemplate = engine.getTemplate("templates/email/layout.html");
+        PebbleTemplate textTemplate = engine.getTemplate("templates/email/layout.txt");
 
 
         Map<String, Object> template = new HashMap<>();

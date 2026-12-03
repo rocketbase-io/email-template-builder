@@ -113,3 +113,41 @@ Outlook is the usual troublemaker — a few switches exist specifically for it:
 Since 2.6.0 you can hook into the rendering to modify the output — see
 `EmailTemplateBuilder.builder()` and the template sources if you need to go beyond the provided
 configuration.
+
+## Pebble engine
+
+All emails are rendered by one shared Pebble engine. `EmailTemplateBuilder.customizeEngine(...)`
+hands you its `PebbleEngine.Builder` before the engine gets built. Call it once during startup:
+
+```java
+EmailTemplateBuilder.customizeEngine(builder -> builder
+		.methodAccessValidator(new MyValidator()));
+```
+
+The customizer runs after the defaults, so your settings win. The `br` filter of the builder is
+registered in any case. Keep a loader that finds `templates/email/layout.html` on the classpath.
+Passing `null` restores the default engine.
+
+### Which methods templates may call
+
+Pebble 4.2 only lets templates call an allowlist of JDK methods, which blocks the getters of the
+builder's own classes. The engine therefore sets a `TemplateMethodAccessValidator` that behaves the
+same under Pebble 4.1 and 4.2, whichever version Maven resolves in your project. It allows:
+
+- methods declared in `io.rocketbase.*` and Pebble's own helpers such as `loop.last`
+- every method of a class that implements one of the builder's interfaces, for example a
+  [custom table](/custom-table/) or a `TableCellLink` in your own package
+- common JDK types: `String`, `Number`, `Boolean`, `Character`, `Enum`, `Collection`, `Map`,
+  `Map.Entry`, `Iterator`, `Optional` and `java.time` values
+- `toString`, `equals` and `hashCode`
+
+Everything else is rejected, including `getClass()` and every method on `Class`.
+
+Implementing `TableLine`, `TableCellLink` or another interface of the builder is all a class of
+yours needs. For classes without such an interface, pass their packages to the validator.
+Sub-packages are included:
+
+```java
+EmailTemplateBuilder.customizeEngine(builder -> builder
+		.methodAccessValidator(new TemplateMethodAccessValidator("com.acme.mail")));
+```
